@@ -196,8 +196,9 @@ logger:
   Essensbestellung sollten genauso funktionieren, sind aber ungeprüft –
   Rückmeldungen willkommen.
 
-Das Icon ist eine eigene Zeichnung (`tools/make_icon.py`) und nicht das Logo
-von kitafino.
+Die kitafino-Bildmarke ist ein Zeichen der kitafino GmbH. Sie dient hier nur dazu,
+den Dienst in Home Assistant kenntlich zu machen, und fällt nicht unter die
+MIT-Lizenz dieses Projekts.
 
 ## English summary
 
