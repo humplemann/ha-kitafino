@@ -1,0 +1,100 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "kitafino-Konto",
+        "description": "Melde dich mit den Zugangsdaten deines Elternkontos auf kitafino.app an.",
+        "data": {
+          "email": "E-Mail-Adresse",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "kitafino erneut anmelden",
+        "description": "Das Passwort für {email} wurde abgelehnt. Bitte gib das aktuelle Passwort ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail-Adresse oder Passwort sind falsch.",
+      "cannot_connect": "kitafino ist gerade nicht erreichbar.",
+      "unknown": "Unerwartete Antwort von kitafino. Details stehen im Protokoll."
+    },
+    "abort": {
+      "already_configured": "Dieses kitafino-Konto ist bereits eingerichtet.",
+      "reauth_successful": "Die Anmeldung wurde erneuert.",
+      "wrong_account": "Das ist ein anderes kitafino-Konto als das eingerichtete."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "kitafino-Einstellungen",
+        "data": {
+          "low_balance_threshold": "Guthaben gilt als niedrig unter",
+          "scan_interval": "Abfrageintervall"
+        },
+        "data_description": {
+          "low_balance_threshold": "Unter diesem Betrag schaltet „Guthaben niedrig“ auf Problem.",
+          "scan_interval": "kitafino ordnet Zahlungseingänge nur mehrmals täglich zu; häufiger als alle 30 Minuten bringt selten etwas."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Guthaben",
+        "state_attributes": {
+          "reference_code": { "name": "Verwendungszweck (Kind-ID)" },
+          "facility": { "name": "Einrichtung" },
+          "group": { "name": "Gruppe" },
+          "active": { "name": "Aktiv" },
+          "chip_present": { "name": "Chip vorhanden" }
+        }
+      },
+      "last_top_up": {
+        "name": "Letzte Aufladung",
+        "state_attributes": {
+          "amount": { "name": "Betrag" },
+          "kind": { "name": "Art" },
+          "booking_date": { "name": "Buchungsdatum" },
+          "created_at": { "name": "Gebucht am" },
+          "receipt_no": { "name": "Belegnummer" },
+          "purpose": { "name": "Verwendungszweck" },
+          "note": { "name": "Bemerkung" },
+          "sender": { "name": "Absender" },
+          "meal_date": { "name": "Essensdatum" },
+          "cancelled": { "name": "Storniert" }
+        }
+      },
+      "last_transaction": {
+        "name": "Letzte Buchung",
+        "state_attributes": {
+          "amount": { "name": "Betrag" },
+          "kind": { "name": "Art" },
+          "booking_date": { "name": "Buchungsdatum" },
+          "created_at": { "name": "Gebucht am" },
+          "receipt_no": { "name": "Belegnummer" },
+          "purpose": { "name": "Verwendungszweck" },
+          "note": { "name": "Bemerkung" },
+          "sender": { "name": "Absender" },
+          "meal_date": { "name": "Essensdatum" },
+          "cancelled": { "name": "Storniert" }
+        }
+      }
+    },
+    "binary_sensor": {
+      "low_balance": {
+        "name": "Guthaben niedrig",
+        "state_attributes": {
+          "threshold": { "name": "Schwelle" },
+          "balance": { "name": "Guthaben" },
+          "reference_code": { "name": "Verwendungszweck (Kind-ID)" }
+        }
+      }
+    }
+  }
+}

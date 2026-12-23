@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "sensor": {
+      "balance": { "default": "mdi:wallet" },
+      "last_top_up": { "default": "mdi:bank-transfer-in" },
+      "last_transaction": { "default": "mdi:receipt-text-outline" }
+    },
+    "binary_sensor": {
+      "low_balance": {
+        "default": "mdi:wallet-outline",
+        "state": { "on": "mdi:cash-remove" }
+      }
+    }
+  }
+}

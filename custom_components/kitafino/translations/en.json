@@ -1,0 +1,100 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "kitafino account",
+        "description": "Sign in with the credentials of your parent account on kitafino.app.",
+        "data": {
+          "email": "Email address",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to kitafino again",
+        "description": "The password for {email} was rejected. Please enter the current password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Email address or password is wrong.",
+      "cannot_connect": "kitafino cannot be reached right now.",
+      "unknown": "Unexpected answer from kitafino. See the log for details."
+    },
+    "abort": {
+      "already_configured": "This kitafino account is already set up.",
+      "reauth_successful": "Sign-in was renewed.",
+      "wrong_account": "This is a different kitafino account than the configured one."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "kitafino settings",
+        "data": {
+          "low_balance_threshold": "Balance counts as low below",
+          "scan_interval": "Polling interval"
+        },
+        "data_description": {
+          "low_balance_threshold": "Below this amount \"Low balance\" turns to problem.",
+          "scan_interval": "kitafino assigns incoming payments only a few times a day; polling more often than every 30 minutes rarely helps."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": {
+        "name": "Balance",
+        "state_attributes": {
+          "reference_code": { "name": "Payment reference (child ID)" },
+          "facility": { "name": "Facility" },
+          "group": { "name": "Group" },
+          "active": { "name": "Active" },
+          "chip_present": { "name": "Chip present" }
+        }
+      },
+      "last_top_up": {
+        "name": "Last top-up",
+        "state_attributes": {
+          "amount": { "name": "Amount" },
+          "kind": { "name": "Kind" },
+          "booking_date": { "name": "Booking date" },
+          "created_at": { "name": "Booked at" },
+          "receipt_no": { "name": "Receipt number" },
+          "purpose": { "name": "Payment reference" },
+          "note": { "name": "Note" },
+          "sender": { "name": "Sender" },
+          "meal_date": { "name": "Meal date" },
+          "cancelled": { "name": "Cancelled" }
+        }
+      },
+      "last_transaction": {
+        "name": "Last transaction",
+        "state_attributes": {
+          "amount": { "name": "Amount" },
+          "kind": { "name": "Kind" },
+          "booking_date": { "name": "Booking date" },
+          "created_at": { "name": "Booked at" },
+          "receipt_no": { "name": "Receipt number" },
+          "purpose": { "name": "Payment reference" },
+          "note": { "name": "Note" },
+          "sender": { "name": "Sender" },
+          "meal_date": { "name": "Meal date" },
+          "cancelled": { "name": "Cancelled" }
+        }
+      }
+    },
+    "binary_sensor": {
+      "low_balance": {
+        "name": "Low balance",
+        "state_attributes": {
+          "threshold": { "name": "Threshold" },
+          "balance": { "name": "Balance" },
+          "reference_code": { "name": "Payment reference (child ID)" }
+        }
+      }
+    }
+  }
+}
