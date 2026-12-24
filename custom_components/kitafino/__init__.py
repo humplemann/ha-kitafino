@@ -4,12 +4,27 @@ from __future__ import annotations
 
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 
 from .api import KitafinoClient
-from .coordinator import KitafinoConfigEntry, KitafinoCoordinator
+from .const import DOMAIN
+from .coordinator import (
+    STORAGE_VERSION,
+    KitafinoConfigEntry,
+    KitafinoCoordinator,
+    issue_id,
+    storage_key,
+)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.EVENT,
+    Platform.IMAGE,
+    Platform.SENSOR,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: KitafinoConfigEntry) -> bool:
@@ -29,4 +44,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: KitafinoConfigEntry) -> 
 
 async def async_unload_entry(hass: HomeAssistant, entry: KitafinoConfigEntry) -> bool:
     """Unload a config entry."""
+    await entry.runtime_data.async_flush()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: KitafinoConfigEntry) -> None:
+    """Clean up what the entry left outside of the entity registry."""
+    ir.async_delete_issue(hass, DOMAIN, issue_id(entry.entry_id))
+    await Store(hass, STORAGE_VERSION, storage_key(entry.entry_id)).async_remove()

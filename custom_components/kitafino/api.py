@@ -37,11 +37,13 @@ SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 
 FN_CHILDREN = "children"
 FN_LEDGER = "ledger"
+FN_BANK = "bank"
 
 # Server function ids known to work (December 2026).
 DEFAULT_FUNCTION_IDS: dict[str, str] = {
     FN_CHILDREN: "3339cefaeab4df15838c36d64f6a98a4119d00acf43ccce0c23ff5a595cc02e4",
     FN_LEDGER: "0989867800a13bf0e54982f064c305961fd180c31e917105174b6047fefceebd",
+    FN_BANK: "2a1946729b197f931e4fc8240caa45918e1f6bad767216b1422a6291047c740a",
 }
 
 KIND_TOP_UP = "aufladung"
@@ -102,6 +104,41 @@ class KitafinoTransaction:
         return self.kind == KIND_TOP_UP and self.amount_cents > 0 and not self.cancelled
 
 
+@dataclass(slots=True, frozen=True)
+class KitafinoBankDetails:
+    """What is needed to top up a child account by bank transfer."""
+
+    recipient: str
+    iban: str
+    bic: str | None
+    reference: str
+    note: str | None
+
+    def epc_qr_payload(self, amount_cents: int = 0) -> str:
+        """Return the content of an EPC QR code ("GiroCode") for a transfer.
+
+        Same layout as the code on the kitafino top-up page. Without an
+        amount the banking app asks for it.
+        """
+        amount = f"EUR{amount_cents / 100:.2f}" if amount_cents > 0 else ""
+        return "\n".join(
+            (
+                "BCD",
+                "002",
+                "1",  # UTF-8
+                "SCT",
+                self.bic or "",
+                self.recipient[:70],
+                self.iban,
+                amount,
+                "",
+                "",
+                self.reference[:140],
+                "",
+            )
+        )
+
+
 @dataclass(slots=True)
 class KitafinoChild:
     """A child account including its balance."""
@@ -117,6 +154,8 @@ class KitafinoChild:
     chip_present: bool | None
     # None = statement could not be loaded, [] = no bookings yet
     transactions: list[KitafinoTransaction] | None = field(default=None)
+    # None = bank details could not be loaded (yet)
+    bank: KitafinoBankDetails | None = field(default=None)
 
     @property
     def name(self) -> str:
@@ -128,7 +167,7 @@ class KitafinoChild:
         """Most recent booking."""
         if not self.transactions:
             return None
-        return max(self.transactions, key=_transaction_sort_key)
+        return max(self.transactions, key=transaction_sort_key)
 
     @property
     def last_top_up(self) -> KitafinoTransaction | None:
@@ -136,10 +175,17 @@ class KitafinoChild:
         top_ups = [tx for tx in self.transactions or [] if tx.is_top_up]
         if not top_ups:
             return None
-        return max(top_ups, key=_transaction_sort_key)
+        return max(top_ups, key=transaction_sort_key)
+
+    def recent_transactions(self, limit: int = 10) -> list[KitafinoTransaction]:
+        """Return the newest bookings, newest first."""
+        ordered = sorted(
+            self.transactions or [], key=transaction_sort_key, reverse=True
+        )
+        return ordered[:limit]
 
 
-def _transaction_sort_key(tx: KitafinoTransaction) -> tuple[float, int]:
+def transaction_sort_key(tx: KitafinoTransaction) -> tuple[float, int]:
     created = tx.created_at.timestamp() if tx.created_at else 0.0
     return (created, tx.receipt_no or 0)
 
@@ -259,7 +305,20 @@ def _is_ledger_result(result: Any) -> bool:
     )
 
 
-_VALIDATORS = {FN_CHILDREN: _is_children_result, FN_LEDGER: _is_ledger_result}
+def _is_bank_result(result: Any) -> bool:
+    return (
+        isinstance(result, dict)
+        and isinstance(result.get("iban"), str)
+        and "empfaenger" in result
+        and "kindReferenz" in result
+    )
+
+
+_VALIDATORS = {
+    FN_CHILDREN: _is_children_result,
+    FN_LEDGER: _is_ledger_result,
+    FN_BANK: _is_bank_result,
+}
 
 
 class KitafinoClient:
@@ -494,6 +553,26 @@ class KitafinoClient:
             if isinstance(line, dict) and line.get("id")
         ]
 
+    async def get_bank_details(self, child_id: str) -> KitafinoBankDetails | None:
+        """Return recipient, IBAN and reference for topping up one child.
+
+        None if kitafino has no complete bank details for the child.
+        """
+        result = await self._call(FN_BANK, {"kindId": child_id})
+        recipient = _clean(result.get("empfaenger"))
+        iban = re.sub(r"\s+", "", str(result.get("iban") or "")).upper()
+        reference = _clean(result.get("kindReferenz"))
+        if not recipient or not iban or not reference:
+            return None
+        bic = re.sub(r"\s+", "", str(result.get("bic") or "")).upper()
+        return KitafinoBankDetails(
+            recipient=recipient,
+            iban=iban,
+            bic=bic or None,
+            reference=reference,
+            note=_clean(result.get("hinweistext")) or None,
+        )
+
 
 def _parse_date(value: Any) -> date | None:
     if not isinstance(value, str):
@@ -511,6 +590,10 @@ def _parse_datetime(value: Any) -> datetime | None:
         return datetime.fromisoformat(value)
     except ValueError:
         return None
+
+
+def _clean(value: Any) -> str:
+    return value.strip() if isinstance(value, str) else ""
 
 
 def _as_int(value: Any) -> int:

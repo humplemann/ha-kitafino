@@ -34,13 +34,25 @@
         "title": "kitafino-Einstellungen",
         "data": {
           "low_balance_threshold": "Guthaben gilt als niedrig unter",
-          "scan_interval": "Abfrageintervall"
+          "scan_interval": "Abfrageintervall",
+          "top_up_amount": "Betrag im Überweisungs-QR-Code",
+          "lunch_interval": "Abfrageintervall zur Mittagszeit",
+          "lunch_start": "Mittagszeit von",
+          "lunch_end": "Mittagszeit bis"
         },
         "data_description": {
           "low_balance_threshold": "Unter diesem Betrag schaltet „Guthaben niedrig“ auf Problem.",
-          "scan_interval": "kitafino ordnet Zahlungseingänge nur mehrmals täglich zu; häufiger als alle 30 Minuten bringt selten etwas."
+          "scan_interval": "kitafino ordnet Zahlungseingänge nur mehrmals täglich zu; häufiger als alle 30 Minuten bringt selten etwas.",
+          "top_up_amount": "Dieser Betrag steht im GiroCode. Bei 0 bleibt er offen und die Banking-App fragt danach.",
+          "lunch_interval": "Montag bis Freitag wird in der Mittagszeit häufiger abgefragt, damit Abbuchungen schnell sichtbar sind. 0 schaltet das ab.",
+          "lunch_start": "Beginn des Zeitfensters mit dem kürzeren Intervall.",
+          "lunch_end": "Ende des Zeitfensters mit dem kürzeren Intervall."
         }
       }
+    },
+    "error": {
+      "lunch_interval_too_short": "Bitte mindestens 5 Minuten – oder 0 zum Abschalten.",
+      "lunch_window_invalid": "Das Ende der Mittagszeit muss nach dem Beginn liegen."
     }
   },
   "entity": {
@@ -48,41 +60,94 @@
       "balance": {
         "name": "Guthaben",
         "state_attributes": {
-          "reference_code": { "name": "Verwendungszweck (Kind-ID)" },
-          "facility": { "name": "Einrichtung" },
-          "group": { "name": "Gruppe" },
-          "active": { "name": "Aktiv" },
-          "chip_present": { "name": "Chip vorhanden" }
+          "reference_code": {
+            "name": "Verwendungszweck (Kind-ID)"
+          },
+          "facility": {
+            "name": "Einrichtung"
+          },
+          "group": {
+            "name": "Gruppe"
+          },
+          "active": {
+            "name": "Aktiv"
+          },
+          "chip_present": {
+            "name": "Chip vorhanden"
+          }
         }
       },
       "last_top_up": {
         "name": "Letzte Aufladung",
         "state_attributes": {
-          "amount": { "name": "Betrag" },
-          "kind": { "name": "Art" },
-          "booking_date": { "name": "Buchungsdatum" },
-          "created_at": { "name": "Gebucht am" },
-          "receipt_no": { "name": "Belegnummer" },
-          "purpose": { "name": "Verwendungszweck" },
-          "note": { "name": "Bemerkung" },
-          "sender": { "name": "Absender" },
-          "meal_date": { "name": "Essensdatum" },
-          "cancelled": { "name": "Storniert" }
+          "amount": {
+            "name": "Betrag"
+          },
+          "kind": {
+            "name": "Art"
+          },
+          "booking_date": {
+            "name": "Buchungsdatum"
+          },
+          "created_at": {
+            "name": "Gebucht am"
+          },
+          "receipt_no": {
+            "name": "Belegnummer"
+          },
+          "purpose": {
+            "name": "Verwendungszweck"
+          },
+          "note": {
+            "name": "Bemerkung"
+          },
+          "sender": {
+            "name": "Absender"
+          },
+          "meal_date": {
+            "name": "Essensdatum"
+          },
+          "cancelled": {
+            "name": "Storniert"
+          }
         }
       },
       "last_transaction": {
         "name": "Letzte Buchung",
         "state_attributes": {
-          "amount": { "name": "Betrag" },
-          "kind": { "name": "Art" },
-          "booking_date": { "name": "Buchungsdatum" },
-          "created_at": { "name": "Gebucht am" },
-          "receipt_no": { "name": "Belegnummer" },
-          "purpose": { "name": "Verwendungszweck" },
-          "note": { "name": "Bemerkung" },
-          "sender": { "name": "Absender" },
-          "meal_date": { "name": "Essensdatum" },
-          "cancelled": { "name": "Storniert" }
+          "amount": {
+            "name": "Betrag"
+          },
+          "kind": {
+            "name": "Art"
+          },
+          "booking_date": {
+            "name": "Buchungsdatum"
+          },
+          "created_at": {
+            "name": "Gebucht am"
+          },
+          "receipt_no": {
+            "name": "Belegnummer"
+          },
+          "purpose": {
+            "name": "Verwendungszweck"
+          },
+          "note": {
+            "name": "Bemerkung"
+          },
+          "sender": {
+            "name": "Absender"
+          },
+          "meal_date": {
+            "name": "Essensdatum"
+          },
+          "cancelled": {
+            "name": "Storniert"
+          },
+          "transactions": {
+            "name": "Letzte Buchungen"
+          }
         }
       }
     },
@@ -90,11 +155,98 @@
       "low_balance": {
         "name": "Guthaben niedrig",
         "state_attributes": {
-          "threshold": { "name": "Schwelle" },
-          "balance": { "name": "Guthaben" },
-          "reference_code": { "name": "Verwendungszweck (Kind-ID)" }
+          "threshold": {
+            "name": "Schwelle"
+          },
+          "balance": {
+            "name": "Guthaben"
+          },
+          "reference_code": {
+            "name": "Verwendungszweck (Kind-ID)"
+          }
         }
       }
+    },
+    "button": {
+      "refresh": {
+        "name": "Jetzt aktualisieren"
+      }
+    },
+    "image": {
+      "transfer_code": {
+        "name": "Überweisungs-QR-Code",
+        "state_attributes": {
+          "recipient": {
+            "name": "Empfänger"
+          },
+          "iban": {
+            "name": "IBAN"
+          },
+          "bic": {
+            "name": "BIC"
+          },
+          "reference": {
+            "name": "Verwendungszweck"
+          },
+          "amount": {
+            "name": "Betrag"
+          },
+          "note": {
+            "name": "Hinweis"
+          }
+        }
+      }
+    },
+    "event": {
+      "transaction": {
+        "name": "Neue Buchung",
+        "state_attributes": {
+          "event_type": {
+            "name": "Art des Ereignisses",
+            "state": {
+              "top_up": "Aufladung",
+              "debit": "Abbuchung",
+              "credit": "Gutschrift"
+            }
+          },
+          "amount": {
+            "name": "Betrag"
+          },
+          "balance": {
+            "name": "Guthaben danach"
+          },
+          "kind": {
+            "name": "Art"
+          },
+          "booking_date": {
+            "name": "Buchungsdatum"
+          },
+          "receipt_no": {
+            "name": "Belegnummer"
+          },
+          "purpose": {
+            "name": "Verwendungszweck"
+          },
+          "note": {
+            "name": "Bemerkung"
+          },
+          "sender": {
+            "name": "Absender"
+          },
+          "meal_date": {
+            "name": "Essensdatum"
+          },
+          "cancelled": {
+            "name": "Storniert"
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "api_changed": {
+      "title": "kitafino hat sein Elternportal geändert",
+      "description": "Die Daten des Kontos {account} lassen sich nicht mehr vollständig lesen, und die Integration konnte die neuen Abrufadressen nicht selbst finden.\n\nFehler: `{error}`\n\nBitte prüfe, ob es eine neue Version der Integration gibt. Wenn nicht, melde das Problem über den Link unten. Dieser Hinweis verschwindet von selbst, sobald der Abruf wieder klappt."
     }
   }
 }

@@ -34,13 +34,25 @@
         "title": "kitafino settings",
         "data": {
           "low_balance_threshold": "Balance counts as low below",
-          "scan_interval": "Polling interval"
+          "scan_interval": "Polling interval",
+          "top_up_amount": "Amount in the bank transfer QR code",
+          "lunch_interval": "Polling interval around lunch",
+          "lunch_start": "Lunch time from",
+          "lunch_end": "Lunch time until"
         },
         "data_description": {
           "low_balance_threshold": "Below this amount \"Low balance\" turns to problem.",
-          "scan_interval": "kitafino assigns incoming payments only a few times a day; polling more often than every 30 minutes rarely helps."
+          "scan_interval": "kitafino assigns incoming payments only a few times a day; polling more often than every 30 minutes rarely helps.",
+          "top_up_amount": "This amount is put into the EPC QR code (GiroCode). With 0 it is left open and the banking app asks for it.",
+          "lunch_interval": "Monday to Friday the account is polled more often around lunch so that debits show up quickly. 0 turns this off.",
+          "lunch_start": "Start of the time window with the shorter interval.",
+          "lunch_end": "End of the time window with the shorter interval."
         }
       }
+    },
+    "error": {
+      "lunch_interval_too_short": "Use at least 5 minutes – or 0 to turn it off.",
+      "lunch_window_invalid": "The end of the lunch time has to be after its start."
     }
   },
   "entity": {
@@ -48,41 +60,94 @@
       "balance": {
         "name": "Balance",
         "state_attributes": {
-          "reference_code": { "name": "Payment reference (child ID)" },
-          "facility": { "name": "Facility" },
-          "group": { "name": "Group" },
-          "active": { "name": "Active" },
-          "chip_present": { "name": "Chip present" }
+          "reference_code": {
+            "name": "Payment reference (child ID)"
+          },
+          "facility": {
+            "name": "Facility"
+          },
+          "group": {
+            "name": "Group"
+          },
+          "active": {
+            "name": "Active"
+          },
+          "chip_present": {
+            "name": "Chip present"
+          }
         }
       },
       "last_top_up": {
         "name": "Last top-up",
         "state_attributes": {
-          "amount": { "name": "Amount" },
-          "kind": { "name": "Kind" },
-          "booking_date": { "name": "Booking date" },
-          "created_at": { "name": "Booked at" },
-          "receipt_no": { "name": "Receipt number" },
-          "purpose": { "name": "Payment reference" },
-          "note": { "name": "Note" },
-          "sender": { "name": "Sender" },
-          "meal_date": { "name": "Meal date" },
-          "cancelled": { "name": "Cancelled" }
+          "amount": {
+            "name": "Amount"
+          },
+          "kind": {
+            "name": "Kind"
+          },
+          "booking_date": {
+            "name": "Booking date"
+          },
+          "created_at": {
+            "name": "Booked at"
+          },
+          "receipt_no": {
+            "name": "Receipt number"
+          },
+          "purpose": {
+            "name": "Payment reference"
+          },
+          "note": {
+            "name": "Note"
+          },
+          "sender": {
+            "name": "Sender"
+          },
+          "meal_date": {
+            "name": "Meal date"
+          },
+          "cancelled": {
+            "name": "Cancelled"
+          }
         }
       },
       "last_transaction": {
         "name": "Last transaction",
         "state_attributes": {
-          "amount": { "name": "Amount" },
-          "kind": { "name": "Kind" },
-          "booking_date": { "name": "Booking date" },
-          "created_at": { "name": "Booked at" },
-          "receipt_no": { "name": "Receipt number" },
-          "purpose": { "name": "Payment reference" },
-          "note": { "name": "Note" },
-          "sender": { "name": "Sender" },
-          "meal_date": { "name": "Meal date" },
-          "cancelled": { "name": "Cancelled" }
+          "amount": {
+            "name": "Amount"
+          },
+          "kind": {
+            "name": "Kind"
+          },
+          "booking_date": {
+            "name": "Booking date"
+          },
+          "created_at": {
+            "name": "Booked at"
+          },
+          "receipt_no": {
+            "name": "Receipt number"
+          },
+          "purpose": {
+            "name": "Payment reference"
+          },
+          "note": {
+            "name": "Note"
+          },
+          "sender": {
+            "name": "Sender"
+          },
+          "meal_date": {
+            "name": "Meal date"
+          },
+          "cancelled": {
+            "name": "Cancelled"
+          },
+          "transactions": {
+            "name": "Recent transactions"
+          }
         }
       }
     },
@@ -90,11 +155,98 @@
       "low_balance": {
         "name": "Low balance",
         "state_attributes": {
-          "threshold": { "name": "Threshold" },
-          "balance": { "name": "Balance" },
-          "reference_code": { "name": "Payment reference (child ID)" }
+          "threshold": {
+            "name": "Threshold"
+          },
+          "balance": {
+            "name": "Balance"
+          },
+          "reference_code": {
+            "name": "Payment reference (child ID)"
+          }
         }
       }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh now"
+      }
+    },
+    "image": {
+      "transfer_code": {
+        "name": "Bank transfer QR code",
+        "state_attributes": {
+          "recipient": {
+            "name": "Recipient"
+          },
+          "iban": {
+            "name": "IBAN"
+          },
+          "bic": {
+            "name": "BIC"
+          },
+          "reference": {
+            "name": "Payment reference"
+          },
+          "amount": {
+            "name": "Amount"
+          },
+          "note": {
+            "name": "Note"
+          }
+        }
+      }
+    },
+    "event": {
+      "transaction": {
+        "name": "New transaction",
+        "state_attributes": {
+          "event_type": {
+            "name": "Event type",
+            "state": {
+              "top_up": "Top-up",
+              "debit": "Debit",
+              "credit": "Credit"
+            }
+          },
+          "amount": {
+            "name": "Amount"
+          },
+          "balance": {
+            "name": "Balance afterwards"
+          },
+          "kind": {
+            "name": "Kind"
+          },
+          "booking_date": {
+            "name": "Booking date"
+          },
+          "receipt_no": {
+            "name": "Receipt number"
+          },
+          "purpose": {
+            "name": "Payment reference"
+          },
+          "note": {
+            "name": "Note"
+          },
+          "sender": {
+            "name": "Sender"
+          },
+          "meal_date": {
+            "name": "Meal date"
+          },
+          "cancelled": {
+            "name": "Cancelled"
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "api_changed": {
+      "title": "kitafino changed its parent portal",
+      "description": "The data of the account {account} can no longer be read completely, and the integration could not find the new endpoints on its own.\n\nError: `{error}`\n\nPlease check whether there is a new version of the integration. If not, report the problem using the link below. This notice disappears on its own as soon as polling works again."
     }
   }
 }

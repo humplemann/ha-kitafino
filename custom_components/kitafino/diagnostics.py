@@ -23,6 +23,7 @@ async def async_get_config_entry_diagnostics(
                 "balance_cents": child.balance_cents,
                 "chip_present": child.chip_present,
                 "has_facility": child.facility is not None,
+                "has_bank_details": child.bank is not None,
                 "transactions": None
                 if transactions is None
                 else [
@@ -39,5 +40,6 @@ async def async_get_config_entry_diagnostics(
     return {
         "options": dict(entry.options),
         "last_update_success": coordinator.last_update_success,
+        "update_interval": str(coordinator.update_interval),
         "children": children,
     }

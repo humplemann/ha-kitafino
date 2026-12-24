@@ -24,6 +24,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
+    TimeSelector,
 )
 
 from .api import (
@@ -34,11 +35,22 @@ from .api import (
 )
 from .const import (
     CONF_LOW_BALANCE,
+    CONF_LUNCH_END,
+    CONF_LUNCH_INTERVAL,
+    CONF_LUNCH_START,
     CONF_SCAN_INTERVAL,
+    CONF_TOP_UP_AMOUNT,
     DEFAULT_LOW_BALANCE,
+    DEFAULT_LUNCH_END,
+    DEFAULT_LUNCH_INTERVAL,
+    DEFAULT_LUNCH_START,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_TOP_UP_AMOUNT,
     DOMAIN,
+    MAX_LUNCH_INTERVAL,
     MAX_SCAN_INTERVAL,
+    MAX_TOP_UP_AMOUNT,
+    MIN_LUNCH_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
 
@@ -76,6 +88,28 @@ OPTIONS_SCHEMA = vol.Schema(
                 mode=NumberSelectorMode.BOX,
             )
         ),
+        vol.Required(CONF_TOP_UP_AMOUNT, default=DEFAULT_TOP_UP_AMOUNT): NumberSelector(
+            NumberSelectorConfig(
+                min=0,
+                max=MAX_TOP_UP_AMOUNT,
+                step=0.5,
+                unit_of_measurement="€",
+                mode=NumberSelectorMode.BOX,
+            )
+        ),
+        vol.Required(
+            CONF_LUNCH_INTERVAL, default=DEFAULT_LUNCH_INTERVAL
+        ): NumberSelector(
+            NumberSelectorConfig(
+                min=0,
+                max=MAX_LUNCH_INTERVAL,
+                step=1,
+                unit_of_measurement="min",
+                mode=NumberSelectorMode.BOX,
+            )
+        ),
+        vol.Required(CONF_LUNCH_START, default=DEFAULT_LUNCH_START): TimeSelector(),
+        vol.Required(CONF_LUNCH_END, default=DEFAULT_LUNCH_END): TimeSelector(),
     }
 )
 
@@ -166,17 +200,27 @@ class KitafinoConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class KitafinoOptionsFlow(OptionsFlowWithReload):
-    """Threshold for the low balance warning and the polling interval."""
+    """Low balance threshold, polling intervals and the amount in the QR code."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage the options."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            lunch = float(user_input[CONF_LUNCH_INTERVAL])
+            if 0 < lunch < MIN_LUNCH_INTERVAL:
+                errors[CONF_LUNCH_INTERVAL] = "lunch_interval_too_short"
+            elif lunch > 0 and (
+                str(user_input[CONF_LUNCH_START]) >= str(user_input[CONF_LUNCH_END])
+            ):
+                errors[CONF_LUNCH_END] = "lunch_window_invalid"
+            else:
+                return self.async_create_entry(data=user_input)
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                OPTIONS_SCHEMA, self.config_entry.options
+                OPTIONS_SCHEMA, user_input or self.config_entry.options
             ),
+            errors=errors,
         )

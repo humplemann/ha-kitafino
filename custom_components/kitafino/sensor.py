@@ -18,6 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api import KitafinoChild, KitafinoTransaction
+from .const import RECENT_TRANSACTIONS
 from .coordinator import KitafinoConfigEntry
 from .entity import KitafinoEntity
 
@@ -43,6 +44,24 @@ def _transaction_attributes(tx: KitafinoTransaction | None) -> dict[str, Any]:
         "meal_date": tx.meal_date.isoformat() if tx.meal_date else None,
         "cancelled": tx.cancelled,
     }
+
+
+def _last_transaction_attributes(child: KitafinoChild) -> dict[str, Any]:
+    """Details of the newest booking plus a short list of the recent ones."""
+    attributes = _transaction_attributes(child.last_transaction)
+    if child.transactions is not None:
+        attributes["transactions"] = [
+            {
+                "date": tx.booking_date.isoformat() if tx.booking_date else None,
+                "amount": _euro(tx.amount_cents),
+                "kind": tx.kind,
+                "text": tx.note or tx.purpose,
+                "meal_date": tx.meal_date.isoformat() if tx.meal_date else None,
+                "cancelled": tx.cancelled,
+            }
+            for tx in child.recent_transactions(RECENT_TRANSACTIONS)
+        ]
+    return attributes
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -90,7 +109,7 @@ SENSORS: tuple[KitafinoSensorDescription, ...] = (
             if child.last_transaction
             else None
         ),
-        attributes_fn=lambda child: _transaction_attributes(child.last_transaction),
+        attributes_fn=_last_transaction_attributes,
     ),
 )
 
@@ -114,6 +133,8 @@ class KitafinoSensor(KitafinoEntity, SensorEntity):
     """A kitafino sensor."""
 
     entity_description: KitafinoSensorDescription
+    # the list changes with every booking and is of no use in the history
+    _unrecorded_attributes = frozenset({"transactions"})
 
     def __init__(self, coordinator, child, description) -> None:
         """Initialize the sensor."""
